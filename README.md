@@ -116,6 +116,11 @@ iex> MdnsLite.remove_mdns_service(:my_web_server)
 :ok
 ```
 
+MdnsLite announces services when an interface gets an IP address. If your
+application knows that the network changed in a way that MdnsLite can't see,
+call `MdnsLite.announce_services/0` to announce them again. Don't call it
+periodically. RFC 6762 doesn't allow that.
+
 ## Client
 
 `MdnsLite.gethostbyname/1` uses mDNS to resolve hostnames. Here's an example:

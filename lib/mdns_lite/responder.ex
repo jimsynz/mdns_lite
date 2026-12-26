@@ -8,6 +8,7 @@
 # SPDX-FileCopyrightText: 2023 Ben Youngblood
 # SPDX-FileCopyrightText: 2024 Michael Neumann
 # SPDX-FileCopyrightText: 2025 Chris Dutton
+# SPDX-FileCopyrightText: 2026 James Harton
 #
 # SPDX-License-Identifier: Apache-2.0
 #
@@ -50,7 +51,8 @@ defmodule MdnsLite.Responder do
           cache: Cache.t(),
           udp: :socket.socket() | nil,
           select_handle: :socket.select_handle() | nil,
-          skip_udp: boolean()
+          skip_udp: boolean(),
+          announcement: reference() | nil
         }
 
   ##############################################################################
@@ -105,6 +107,12 @@ defmodule MdnsLite.Responder do
     GenServer.cast(server, {:multicast, q})
   end
 
+  @spec announce_all() :: :ok
+  def announce_all() do
+    Registry.lookup(MdnsLite.Responders, __MODULE__)
+    |> Enum.each(fn {pid, _} -> GenServer.cast(pid, :announce_services) end)
+  end
+
   @doc """
   Leave the mDNS group - close the UDP port. Stop this GenServer.
   """
@@ -132,7 +140,8 @@ defmodule MdnsLite.Responder do
       cache: Cache.new(),
       udp: nil,
       select_handle: nil,
-      skip_udp: Application.get_env(:mdns_lite, :skip_udp)
+      skip_udp: Application.get_env(:mdns_lite, :skip_udp),
+      announcement: nil
     }
 
     {:ok, _} = Registry.register(MdnsLite.Responders, __MODULE__, {ifname, address})
@@ -181,9 +190,7 @@ defmodule MdnsLite.Responder do
 
   def handle_continue(:announce_services, state) do
     # TODO: The wait here is not necessary and needs to be removed
-    Process.send_after(self(), {:announce_services, 0}, 15000)
-
-    {:noreply, state}
+    {:noreply, schedule_announcements(state, 15000)}
   end
 
   @impl GenServer
@@ -198,6 +205,17 @@ defmodule MdnsLite.Responder do
   end
 
   @impl GenServer
+  def handle_cast(:announce_services, %{skip_udp: true} = state) do
+    # Used only for testing. There's no socket to announce on.
+    {:noreply, state}
+  end
+
+  # Restarting the sequence means that every announcement goes out after
+  # whatever change prompted the request.
+  def handle_cast(:announce_services, state) do
+    {:noreply, schedule_announcements(state, 0)}
+  end
+
   def handle_cast({:multicast, q}, state) do
     message = dns_rec(header: dns_header(id: 0, qr: false, aa: false), qdlist: [q])
     data = DNS.encode(message)
@@ -224,12 +242,15 @@ defmodule MdnsLite.Responder do
     {:noreply, process_receives(state)}
   end
 
-  def handle_info({:announce_services, 3}, state) do
+  def handle_info({:announce_services, announcement, 3}, %{announcement: announcement} = state) do
     Logger.info("Services have been announced")
     {:noreply, state}
   end
 
-  def handle_info({:announce_services, count}, state) do
+  def handle_info(
+        {:announce_services, announcement, count},
+        %{announcement: announcement} = state
+      ) do
     # For all services defined run a query to force sending unsolicidted announcement
     TableServer.options()
     |> Map.get(:services)
@@ -242,7 +263,11 @@ defmodule MdnsLite.Responder do
       )
     end)
 
-    Process.send_after(self(), {:announce_services, count + 1}, 1000)
+    Process.send_after(self(), {:announce_services, announcement, count + 1}, 1000)
+    {:noreply, state}
+  end
+
+  def handle_info({:announce_services, _superseded, _count}, state) do
     {:noreply, state}
   end
 
@@ -254,6 +279,12 @@ defmodule MdnsLite.Responder do
   ##############################################################################
   #   Private functions
   ##############################################################################
+  defp schedule_announcements(state, delay) do
+    announcement = make_ref()
+    Process.send_after(self(), {:announce_services, announcement, 0}, delay)
+    %{state | announcement: announcement}
+  end
+
   defp process_receives(state) do
     case :socket.recvmsg(state.udp, 65535, 1024, [], :nowait) do
       {:ok, message} ->

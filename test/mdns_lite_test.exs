@@ -1,4 +1,5 @@
 # SPDX-FileCopyrightText: 2021 Frank Hunleth
+# SPDX-FileCopyrightText: 2026 James Harton
 #
 # SPDX-License-Identifier: Apache-2.0
 #
@@ -13,6 +14,20 @@ defmodule MdnsLiteTest do
 
       # Restore the default
       :ok = MdnsLite.set_hosts([:hostname, "nerves"])
+    end
+  end
+
+  describe "announce_services/0" do
+    test "asks every responder to announce" do
+      {:ok, _} =
+        Registry.register(MdnsLite.Responders, MdnsLite.Responder, {"fake", {127, 0, 0, 1}})
+
+      assert :ok = MdnsLite.announce_services()
+      assert_receive {:"$gen_cast", :announce_services}
+
+      # Other tests call every registered responder, and the registry only
+      # removes a dead process's entry asynchronously.
+      Registry.unregister(MdnsLite.Responders, MdnsLite.Responder)
     end
   end
 

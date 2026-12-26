@@ -1,11 +1,13 @@
 # SPDX-FileCopyrightText: 2019 Jon Carstens
 # SPDX-FileCopyrightText: 2024 Frank Hunleth
+# SPDX-FileCopyrightText: 2026 James Harton
 #
 # SPDX-License-Identifier: Apache-2.0
 #
 defmodule MdnsLite.ResponderTest do
   use ExUnit.Case, async: false
 
+  import ExUnit.CaptureLog
   import MdnsLite.DNS
 
   alias MdnsLite.Cache
@@ -60,6 +62,38 @@ defmodule MdnsLite.ResponderTest do
     assert {:error, :timeout} = :socket.recvfrom(sender, [], 20)
   end
 
+  test "an announcement request restarts the announcement sequence" do
+    {:noreply, state} = Responder.handle_continue(:announce_services, announce_state())
+    startup = state.announcement
+
+    {:noreply, state} = Responder.handle_cast(:announce_services, state)
+    restarted = state.announcement
+    assert restarted != startup
+    assert_receive {:announce_services, ^restarted, 0}
+
+    assert {:noreply, ^state} = Responder.handle_info({:announce_services, startup, 0}, state)
+    assert {:noreply, ^state} = Responder.handle_info({:announce_services, restarted, 0}, state)
+    assert_receive {:announce_services, ^restarted, 1}, 1500
+    refute_received {:announce_services, ^startup, _}
+  end
+
+  test "the announcement sequence ends after three rounds" do
+    state = %{announce_state() | announcement: make_ref()}
+
+    assert capture_log(fn ->
+             assert {:noreply, ^state} =
+                      Responder.handle_info({:announce_services, state.announcement, 3}, state)
+           end) =~ "Services have been announced"
+
+    refute_receive {:announce_services, _, _}, 1100
+  end
+
+  test "an announcement request is ignored when UDP is skipped" do
+    state = %{announce_state() | skip_udp: true}
+    assert {:noreply, ^state} = Responder.handle_cast(:announce_services, state)
+    refute_receive {:announce_services, _, _}
+  end
+
   {:ok, interfaces} = :net.getifaddrs(:inet)
 
   @non_loopback_address Enum.find_value(interfaces, fn
@@ -81,6 +115,22 @@ defmodule MdnsLite.ResponderTest do
         assert new_state.cache == state.cache
       end
     end
+  end
+
+  # IPv6 responders don't send announcements, so these tests put nothing on the
+  # network.
+  defp announce_state() do
+    %{
+      ifname: "lo",
+      ip: {0, 0, 0, 0, 0, 0, 0, 1},
+      family: :inet6,
+      ifindex: 1,
+      cache: Cache.new(),
+      udp: nil,
+      select_handle: nil,
+      skip_udp: false,
+      announcement: nil
+    }
   end
 
   defp receive_state(family, packet_info \\ true) do
