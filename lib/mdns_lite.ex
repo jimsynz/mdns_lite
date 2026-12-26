@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2019 Peter C. Marks
 # SPDX-FileCopyrightText: 2020 Frank Hunleth
 # SPDX-FileCopyrightText: 2021 Mat Trudel
+# SPDX-FileCopyrightText: 2026 James Harton
 #
 # SPDX-License-Identifier: Apache-2.0
 #
@@ -151,6 +152,34 @@ defmodule MdnsLite do
   @spec remove_mdns_service(service_id()) :: :ok
   def remove_mdns_service(id) do
     TableServer.update_options(&Options.remove_service_by_id(&1, id))
+  end
+
+  @doc """
+  Announce the advertised services again on every network interface
+
+  MdnsLite announces services when it starts responding on a network
+  interface. It only notices IP address changes, though. Call this function
+  when your application knows that the network may have changed in a way that
+  MdnsLite can't see. For example, the Ethernet cable was moved to a different
+  switch and the interface kept its IP address.
+
+  This runs the same announcement sequence as at startup. Calling it while a
+  sequence is in progress restarts the sequence. Like the startup announcement,
+  only services are announced, not host names, and only over IPv4.
+
+  [RFC 6762 Section 8.3](https://www.rfc-editor.org/rfc/rfc6762#section-8.3)
+  says that responders MUST NOT send announcements unless the network
+  connectivity may have changed, and MUST NOT send periodic announcements, so
+  don't call this on a timer.
+
+  ```elixir
+  iex> MdnsLite.announce_services()
+  :ok
+  ```
+  """
+  @spec announce_services() :: :ok
+  def announce_services() do
+    MdnsLite.Responder.announce_all()
   end
 
   @doc """

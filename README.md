@@ -4,6 +4,7 @@
   SPDX-FileCopyrightText: 2019 Peter C. Marks
   SPDX-FileCopyrightText: 2021 Mat Trudel
   SPDX-FileCopyrightText: 2022 Jason Axelson
+  SPDX-FileCopyrightText: 2026 James Harton
   SPDX-License-Identifier: CC-BY-4.0
 -->
 
@@ -114,6 +115,11 @@ iex> MdnsLite.add_mdns_service(%{
 iex> MdnsLite.remove_mdns_service(:my_web_server)
 :ok
 ```
+
+MdnsLite announces services when an interface gets an IP address. If your
+application knows that the network changed in a way that MdnsLite can't see,
+call `MdnsLite.announce_services/0` to announce them again. Don't call it
+periodically. RFC 6762 doesn't allow that.
 
 ## Client
 
