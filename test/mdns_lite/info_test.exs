@@ -1,4 +1,5 @@
 # SPDX-FileCopyrightText: 2021 Frank Hunleth
+# SPDX-FileCopyrightText: 2026 James Harton
 #
 # SPDX-License-Identifier: Apache-2.0
 #
@@ -20,18 +21,18 @@ defmodule MdnsLite.InfoTest do
     assert out =~
              "#{name}._http._tcp.local: type SRV, class IN, ttl 120, priority 0, weight 0, port 80, #{name}.local."
 
-    assert out =~ "#{name}._http._tcp.local: type TXT, class IN, ttl 120, key=value"
+    assert out =~ "#{name}._http._tcp.local: type TXT, class IN, ttl 4500, key=value"
 
     assert out =~
              "#{name}._ssh._tcp.local: type SRV, class IN, ttl 120, priority 0, weight 0, port 22, #{name}.local."
 
-    assert out =~ "#{name}._ssh._tcp.local: type TXT, class IN, ttl 120"
+    assert out =~ "#{name}._ssh._tcp.local: type TXT, class IN, ttl 4500"
     assert out =~ "#{name}.local: type A, class IN, ttl 120, addr <interface_ipv4>"
     assert out =~ "#{name}.local: type AAAA, class IN, ttl 120, addr <interface_ipv6>"
-    assert out =~ "_http._tcp.local: type PTR, class IN, ttl 120, #{name}._http._tcp.local"
-    assert out =~ "_services._dns-sd._udp.local: type PTR, class IN, ttl 120, _http._tcp.local"
-    assert out =~ "_services._dns-sd._udp.local: type PTR, class IN, ttl 120, _ssh._tcp.local"
-    assert out =~ "_ssh._tcp.local: type PTR, class IN, ttl 120, #{name}._ssh._tcp.local"
+    assert out =~ "_http._tcp.local: type PTR, class IN, ttl 4500, #{name}._http._tcp.local"
+    assert out =~ "_services._dns-sd._udp.local: type PTR, class IN, ttl 4500, _http._tcp.local"
+    assert out =~ "_services._dns-sd._udp.local: type PTR, class IN, ttl 4500, _ssh._tcp.local"
+    assert out =~ "_ssh._tcp.local: type PTR, class IN, ttl 4500, #{name}._ssh._tcp.local"
     assert out =~ "nerves.local: type A, class IN, ttl 120, addr <interface_ipv4>"
     assert out =~ "nerves.local: type AAAA, class IN, ttl 120, addr <interface_ipv6>"
 

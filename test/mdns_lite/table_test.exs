@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 2021 Frank Hunleth
 # SPDX-FileCopyrightText: 2021 Mat Trudel
+# SPDX-FileCopyrightText: 2026 James Harton
 #
 # SPDX-License-Identifier: Apache-2.0
 #
@@ -135,7 +136,7 @@ defmodule MdnsLite.TableTest do
           domain: test_domain,
           type: :ptr,
           class: :in,
-          ttl: 120,
+          ttl: 4500,
           data: ~c"nerves-21a5._http._tcp.local"
         )
       ],
@@ -151,7 +152,7 @@ defmodule MdnsLite.TableTest do
           domain: ~c"nerves-21a5._http._tcp.local",
           type: :txt,
           class: :in,
-          ttl: 120,
+          ttl: 4500,
           data: ["key=value"]
         ),
         dns_rr(
@@ -177,7 +178,7 @@ defmodule MdnsLite.TableTest do
           domain: test_domain,
           type: :ptr,
           class: :in,
-          ttl: 120,
+          ttl: 4500,
           data: ~c"myidentifier._http._tcp.local"
         )
       ],
@@ -193,7 +194,7 @@ defmodule MdnsLite.TableTest do
           domain: ~c"myidentifier._http._tcp.local",
           type: :txt,
           class: :in,
-          ttl: 120,
+          ttl: 4500,
           data: ["key=value"]
         ),
         dns_rr(
@@ -234,7 +235,7 @@ defmodule MdnsLite.TableTest do
           domain: test_domain,
           type: :ptr,
           class: :in,
-          ttl: 120,
+          ttl: 4500,
           data: ~c"myidentifier._http._tcp.local"
         )
       ],
@@ -250,7 +251,7 @@ defmodule MdnsLite.TableTest do
           domain: ~c"myidentifier._http._tcp.local",
           type: :txt,
           class: :in,
-          ttl: 120,
+          ttl: 4500,
           data: ["key=value"]
         ),
         dns_rr(
@@ -291,14 +292,14 @@ defmodule MdnsLite.TableTest do
           domain: ~c"_services._dns-sd._udp.local",
           type: :ptr,
           class: :in,
-          ttl: 120,
+          ttl: 4500,
           data: ~c"_http._tcp.local"
         ),
         dns_rr(
           domain: ~c"_services._dns-sd._udp.local",
           type: :ptr,
           class: :in,
-          ttl: 120,
+          ttl: 4500,
           data: ~c"_ssh._tcp.local"
         )
       ],

@@ -4,6 +4,7 @@
   SPDX-FileCopyrightText: 2019 Peter C. Marks
   SPDX-FileCopyrightText: 2021 Mat Trudel
   SPDX-FileCopyrightText: 2022 Jason Axelson
+  SPDX-FileCopyrightText: 2026 James Harton
   SPDX-License-Identifier: CC-BY-4.0
 -->
 
@@ -176,18 +177,18 @@ its configuration. Review it by running:
 iex> MdnsLite.Info.dump_records
 <interface_ipv4>.in-addr.arpa: type PTR, class IN, ttl 120, nerves-2e6d.local
 <interface_ipv6>.ip6.arpa: type PTR, class IN, ttl 120, nerves-2e6d.local
-_epmd._tcp.local: type PTR, class IN, ttl 120, nerves-2e6d._epmd._tcp.local
-_services._dns-sd._udp.local: type PTR, class IN, ttl 120, _epmd._tcp.local
-_services._dns-sd._udp.local: type PTR, class IN, ttl 120, _sftp-ssh._tcp.local
-_services._dns-sd._udp.local: type PTR, class IN, ttl 120, _ssh._tcp.local
-_sftp-ssh._tcp.local: type PTR, class IN, ttl 120, nerves-2e6d._sftp-ssh._tcp.local
-_ssh._tcp.local: type PTR, class IN, ttl 120, nerves-2e6d._ssh._tcp.local
+_epmd._tcp.local: type PTR, class IN, ttl 4500, nerves-2e6d._epmd._tcp.local
+_services._dns-sd._udp.local: type PTR, class IN, ttl 4500, _epmd._tcp.local
+_services._dns-sd._udp.local: type PTR, class IN, ttl 4500, _sftp-ssh._tcp.local
+_services._dns-sd._udp.local: type PTR, class IN, ttl 4500, _ssh._tcp.local
+_sftp-ssh._tcp.local: type PTR, class IN, ttl 4500, nerves-2e6d._sftp-ssh._tcp.local
+_ssh._tcp.local: type PTR, class IN, ttl 4500, nerves-2e6d._ssh._tcp.local
 nerves-2e6d._epmd._tcp.local: type SRV, class IN, ttl 120, priority 0, weight 0, port 4369, nerves-2e6d.local.
-nerves-2e6d._epmd._tcp.local: type TXT, class IN, ttl 120,
+nerves-2e6d._epmd._tcp.local: type TXT, class IN, ttl 4500,
 nerves-2e6d._sftp-ssh._tcp.local: type SRV, class IN, ttl 120, priority 0, weight 0, port 22, nerves-2e6d.local.
-nerves-2e6d._sftp-ssh._tcp.local: type TXT, class IN, ttl 120,
+nerves-2e6d._sftp-ssh._tcp.local: type TXT, class IN, ttl 4500,
 nerves-2e6d._ssh._tcp.local: type SRV, class IN, ttl 120, priority 0, weight 0, port 22, nerves-2e6d.local.
-nerves-2e6d._ssh._tcp.local: type TXT, class IN, ttl 120,
+nerves-2e6d._ssh._tcp.local: type TXT, class IN, ttl 4500,
 nerves-2e6d.local: type A, class IN, ttl 120, addr <interface_ipv4>
 nerves-2e6d.local: type AAAA, class IN, ttl 120, addr <interface_ipv6>
 ```

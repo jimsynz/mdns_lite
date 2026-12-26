@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2021 Frank Hunleth
 # SPDX-FileCopyrightText: 2021 Mat Trudel
 # SPDX-FileCopyrightText: 2024 Connor Rigby
+# SPDX-FileCopyrightText: 2026 James Harton
 #
 # SPDX-License-Identifier: Apache-2.0
 #
@@ -41,9 +42,18 @@ defmodule MdnsLite.Options do
   * `:hosts` - A list of hostnames to respond to. Normally this would be set to
     `:hostname` and `mdns_lite` will advertise the actual hostname with `.local`
     appended.
-  * `:ttl` - The default mDNS record time-to-live. The default of 120
-    seconds is probably fine for most use. See [RFC 6762 - Multicast
-    DNS](https://tools.ietf.org/html/rfc6762) for considerations.
+  * `:ttl` - The time-to-live in seconds for records that contain a host name
+    (A, AAAA, SRV and reverse-mapping PTR records). The default of 120 seconds
+    is the value recommended by [RFC 6762, Section
+    10](https://tools.ietf.org/html/rfc6762#section-10). Keep it short, since
+    other devices can keep using a stale IP address until it expires.
+  * `:service_ttl` - The time-to-live in seconds for the remaining records (the
+    DNS-SD service PTR and TXT records). The default of 4500 seconds (75
+    minutes) is the value recommended by RFC 6762. A longer TTL lets
+    devices that only see this device's records through a cache, such as one
+    in a router between subnets, keep its services listed for longer without
+    querying again. Since `mdns_lite` doesn't send goodbye packets, a removed
+    service can stay listed on other devices until this TTL expires.
   * `instance_name` - A user friendly name that will be used as the name for this
     device's advertised service(s). Per RFC6763 Appendix C, this should describe
      the user-facing purpose or description of the device, and should not be
@@ -78,6 +88,7 @@ defmodule MdnsLite.Options do
 
   @default_host_name_list [:hostname]
   @default_ttl 120
+  @default_service_ttl 4500
   @default_dns_ip {127, 0, 0, 53}
   @default_dns_port 53
   @default_excluded_ifnames ["lo0", "lo", "ppp0", "wwan0", "__unknown"]
@@ -87,6 +98,7 @@ defmodule MdnsLite.Options do
             dot_local_names: [],
             hosts: [],
             ttl: @default_ttl,
+            service_ttl: @default_service_ttl,
             instance_name: :unspecified,
             dns_bridge_enabled: false,
             dns_bridge_ip: @default_dns_ip,
@@ -103,6 +115,7 @@ defmodule MdnsLite.Options do
           dot_local_names: [String.t()],
           hosts: [String.t()],
           ttl: pos_integer(),
+          service_ttl: pos_integer(),
           instance_name: MdnsLite.instance_name(),
           dns_bridge_enabled: boolean(),
           dns_bridge_ip: :inet.ip_address(),
@@ -120,6 +133,7 @@ defmodule MdnsLite.Options do
 
     hosts = get_host_option(opts)
     ttl = Map.get(opts, :ttl, @default_ttl)
+    service_ttl = Map.get(opts, :service_ttl, @default_service_ttl)
     instance_name = Map.get(opts, :instance_name, :unspecified)
     config_services = Map.get(opts, :services, []) |> filter_invalid_services()
     dns_bridge_enabled = Map.get(opts, :dns_bridge_enabled, false)
@@ -132,6 +146,7 @@ defmodule MdnsLite.Options do
 
     %__MODULE__{
       ttl: ttl,
+      service_ttl: service_ttl,
       instance_name: instance_name,
       dns_bridge_enabled: dns_bridge_enabled,
       dns_bridge_ip: dns_bridge_ip,

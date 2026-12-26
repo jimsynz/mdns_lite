@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 2021 Frank Hunleth
 # SPDX-FileCopyrightText: 2021 Mat Trudel
+# SPDX-FileCopyrightText: 2026 James Harton
 #
 # SPDX-License-Identifier: Apache-2.0
 #
@@ -23,6 +24,7 @@ defmodule MdnsLite.OptionsTest do
              hosts: ["#{hostname}"],
              services: MapSet.new(),
              ttl: 120,
+             service_ttl: 4500,
              instance_name: :unspecified,
              if_monitor: expected_if_monitor
            }

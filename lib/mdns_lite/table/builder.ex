@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2021 Frank Hunleth
 # SPDX-FileCopyrightText: 2021 Mat Trudel
 # SPDX-FileCopyrightText: 2025 Chris Dutton
+# SPDX-FileCopyrightText: 2026 James Harton
 #
 # SPDX-License-Identifier: Apache-2.0
 #
@@ -45,7 +46,7 @@ defmodule MdnsLite.Table.Builder do
     resources =
       Options.get_services(config)
       |> Enum.map(fn service ->
-        to_dns_rr(:in, :ptr, domain, config.ttl, to_charlist(service.type <> ".local"))
+        to_dns_rr(:in, :ptr, domain, config.service_ttl, to_charlist(service.type <> ".local"))
       end)
 
     records ++ resources
@@ -84,12 +85,12 @@ defmodule MdnsLite.Table.Builder do
     srv_data = {service.priority, service.weight, service.port, to_charlist(target)}
 
     [
-      to_dns_rr(:in, :ptr, domain, config.ttl, service_instance_name),
+      to_dns_rr(:in, :ptr, domain, config.service_ttl, service_instance_name),
       to_dns_rr(
         :in,
         :txt,
         service_instance_name,
-        config.ttl,
+        config.service_ttl,
         to_charlist(service.txt_payload)
       ),
       to_dns_rr(:in, :srv, service_instance_name, config.ttl, srv_data),
